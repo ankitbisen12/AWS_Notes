@@ -4,11 +4,13 @@
 
 ### Q1. What is the difference between RDD, DataFrame, and Dataset?
 
+**Explanation**: This fundamental question tests understanding of Spark's core data abstractions and their evolution. Each represents a different level of abstraction in Spark's API hierarchy, with trade-offs between performance, type safety, and ease of use.
+
 **RDD (Resilient Distributed Dataset):**
-- Low-level API, schema-less
-- Provides compile-time type safety
-- Best for unstructured data
-- More control over data processing
+- **Low-level API, schema-less**: RDDs are the original Spark abstraction, representing distributed collections of objects without schema information
+- **Provides compile-time type safety**: Since RDDs work with strongly-typed objects, type errors are caught at compile time
+- **Best for unstructured data**: Ideal when dealing with text, logs, or data without predefined structure
+- **More control over data processing**: Fine-grained control over data transformations and physical data layout
 
 ```python
 # RDD Example
@@ -17,10 +19,10 @@ filtered_rdd = rdd.filter(lambda x: x > 3)
 ```
 
 **DataFrame:**
-- Higher-level API with schema
-- Provides query optimization through Catalyst Optimizer
-- Best for structured and semi-structured data
-- Less overhead than RDDs
+- **Higher-level API with schema**: DataFrames add a schema on top of RDDs, similar to tables in a relational database
+- **Provides query optimization through Catalyst Optimizer**: Spark's query optimizer automatically optimizes DataFrame operations
+- **Best for structured and semi-structured data**: Perfect for CSV, JSON, Parquet files with known structure
+- **Less overhead than RDDs**: More efficient due to schema awareness and optimization
 
 ```python
 # DataFrame Example
@@ -29,16 +31,23 @@ df.filter(df.id > 1).show()
 ```
 
 **Dataset:**
-- Combines benefits of RDD and DataFrame
+- **Combines benefits of RDD and DataFrame**: Provides both type safety and performance optimization
+- **Provides compile-time type safety and runtime optimization**: Best of both worlds with type checking and Catalyst optimization
+- **Available only in Scala/Java, not Python**: Python uses DataFrame API due to dynamic typing limitations
 - Provides compile-time type safety and runtime optimization
 - Available only in Scala/Java, not Python
 
 ### Q2. How does PySpark achieve parallel processing?
 
+**Explanation**: This question tests understanding of Spark's distributed computing architecture and how it leverages cluster resources for parallel execution.
+
 PySpark achieves parallel processing through:
-- **Driver-Executor Architecture**: Driver program coordinates tasks, executors run them in parallel
-- **Partitioning**: Data is divided into partitions processed on different nodes
-- **Task Scheduling**: Spark splits transformations into tasks executed in parallel
+
+- **Driver-Executor Architecture**: The Driver program orchestrates the overall computation, while Executor processes run tasks in parallel across the cluster. The Driver breaks down transformations into stages and tasks, then schedules them on available Executors.
+
+- **Partitioning**: Data is automatically divided into partitions that can be processed independently. Each partition is processed on a different executor, enabling true parallelism. The number of partitions affects parallelism and performance.
+
+- **Task Scheduling**: Spark's DAG scheduler creates a Directed Acyclic Graph of transformations, splits them into stages, and schedules tasks across executors based on data locality and resource availability.
 
 ```python
 # Example showing parallel processing
@@ -50,9 +59,11 @@ result = squared_rdd.collect()
 
 ### Q3. Explain lazy evaluation in PySpark with a real-world analogy.
 
-**Lazy Evaluation**: Transformations are not executed immediately. They build a DAG (Directed Acyclic Graph) and only run when an action is called.
+**Explanation**: This question tests understanding of Spark's execution model and how it optimizes performance through deferred computation. Lazy evaluation is a core concept that distinguishes Spark from eager execution frameworks.
 
-**Real-world Analogy**: Like a recipe - you gather all ingredients and steps (transformations) but only start cooking when you're ready to eat (action).
+**Lazy Evaluation**: Transformations are not executed immediately. They build a DAG (Directed Acyclic Graph) and only run when an action is called. This allows Spark to optimize the entire computation pipeline before execution.
+
+**Real-world Analogy**: Like a recipe - you gather all ingredients and steps (transformations) but only start cooking when you're ready to eat (action). This allows you to review the entire recipe, optimize steps, and ensure you have everything needed before starting the actual cooking process.
 
 ```python
 # Lazy evaluation example
@@ -66,7 +77,9 @@ result = filtered_rdd.collect()  # Only now does computation happen
 
 ### Q4. What is SparkContext, and why is it important?
 
-**SparkContext** is the entry point to Spark functionality. It coordinates Spark applications and manages cluster resources.
+**Explanation**: This question tests understanding of Spark's entry point and cluster management. SparkContext is the foundation for any Spark application and understanding its role is crucial for distributed computing.
+
+**SparkContext** is the entry point to Spark functionality. It coordinates Spark applications and manages cluster resources. SparkContext establishes a connection to the Spark cluster, negotiates resources with the cluster manager, and coordinates the execution of tasks across the cluster. It's the central hub that manages the entire lifecycle of a Spark application.
 
 ```python
 from pyspark import SparkContext, SparkConf
@@ -83,6 +96,10 @@ sc.stop()
 ```
 
 ### Q5. How do you handle large file processing in PySpark?
+
+**Explanation**: This practical question tests knowledge of performance optimization techniques for big data scenarios. Large file processing requires understanding of memory management, parallelism, and efficient I/O operations.
+
+Key strategies for large file processing include: proper partitioning to distribute work across the cluster, using appropriate file formats like Parquet or ORC for better compression and performance, implementing memory-efficient operations, and leveraging Spark's built-in optimizations like predicate pushdown and column pruning.
 
 ```python
 from pyspark.sql import SparkSession
@@ -105,11 +122,11 @@ df.repartition(100) \
 
 ### Q6. What is the difference between actions and transformations in PySpark?
 
-**Transformations**: Lazy operations that create new RDD/DataFrame
-- `map()`, `filter()`, `flatMap()`, `union()`, `join()`
+**Explanation**: This fundamental concept question tests understanding of Spark's execution model. The distinction between transformations and actions is central to how Spark achieves performance optimization through lazy evaluation.
 
-**Actions**: Eager operations that trigger computation
-- `collect()`, `count()`, `first()`, `take()`, `save()`
+**Transformations**: Lazy operations that create new RDD/DataFrame. These operations build up the computation plan but don't execute immediately. Examples include `map()`, `filter()`, `flatMap()`, `union()`, `join()`. Transformations are always lazy, allowing Spark to optimize the entire pipeline.
+
+**Actions**: Eager operations that trigger computation. These operations force the execution of all pending transformations to produce results. Examples include `collect()`, `count()`, `first()`, `take()`, `save()`. Actions are the only way to get results from Spark computations.
 
 ```python
 # Transformations (lazy)
@@ -123,6 +140,10 @@ count = filtered.count()     # Executes all transformations again
 ```
 
 ### Q7. How does Spark handle data partitioning in distributed environments?
+
+**Explanation**: This question tests understanding of Spark's distributed data management and performance optimization. Proper partitioning is crucial for achieving good performance in distributed computing environments.
+
+Spark handles data partitioning by automatically dividing data into partitions that can be processed in parallel across the cluster. Partitions are the basic units of parallelism in Spark. Understanding how to control partitioning through `repartition()` and `coalesce()` operations, and how to use partitioning strategies like hash partitioning and range partitioning, is essential for optimizing Spark jobs. Partitioning affects data locality, shuffle operations, and overall job performance.
 
 ```python
 from pyspark.sql import SparkSession
@@ -147,7 +168,9 @@ df_partitioned = df.write \
 
 ### Q8. Explain the concept of fault tolerance in PySpark.
 
-**Fault Tolerance**: Spark can recover from failures through RDD lineage tracking.
+**Explanation**: This question tests understanding of Spark's reliability mechanisms and how it handles failures in distributed environments. Fault tolerance is a critical feature for production systems.
+
+**Fault Tolerance**: Spark can recover from failures through RDD lineage tracking. Spark maintains the lineage graph of each RDD, which records the sequence of transformations used to create it. If a partition is lost due to node failure, Spark can automatically recompute it using the lineage information. This approach eliminates the need for data replication and provides efficient fault tolerance. Understanding lineage, checkpointing, and recovery mechanisms is crucial for building reliable Spark applications.
 
 ```python
 # Spark maintains lineage graph for fault tolerance
@@ -162,7 +185,9 @@ result = step3.collect()
 
 ### Q9. How do you broadcast variables in Spark, and when should you use them?
 
-**Broadcast Variables**: Efficient way to share large read-only data across executors.
+**Explanation**: This question tests understanding of Spark's optimization techniques for reducing data transfer and improving performance in distributed operations. Broadcast variables are essential for optimizing join operations and reducing network overhead.
+
+**Broadcast Variables**: Efficient way to share large read-only data across executors. Instead of sending the same data to each executor for every task, broadcast variables are sent once and cached in memory on each executor. This significantly reduces network traffic and improves performance, especially when joining large datasets with smaller lookup tables. Use broadcast variables when you have reference data that needs to be accessed frequently across many tasks.
 
 ```python
 from pyspark.sql import SparkSession
@@ -181,7 +206,9 @@ result.collect()
 
 ### Q10. What are accumulators in PySpark, and how do they differ from broadcast variables?
 
-**Accumulators**: Variables that can only be added to through associative operations, used for counters and sums.
+**Explanation**: This question tests understanding of Spark's shared variables and their different use cases. Accumulators and broadcast variables serve different purposes in distributed computing - one for aggregating information, the other for distributing it.
+
+**Accumulators**: Variables that can only be added to through associative operations, used for counters and sums. Accumulators are write-only from worker nodes and can only be read by the driver program. They're commonly used for debugging, monitoring, and counting events. Unlike broadcast variables which distribute data from driver to executors, accumulators collect data from executors back to the driver. Accumulators are also fault-tolerant and automatically recovered if tasks fail.
 
 ```python
 from pyspark.sql import SparkSession
@@ -201,6 +228,10 @@ print(f"Sum: {counter.value}")
 ## DataFrame and Dataset Operations
 
 ### Q11. How do you perform data filtering using PySpark DataFrames?
+
+**Explanation**: This practical question tests knowledge of DataFrame operations and data manipulation techniques. Filtering is one of the most common operations in data processing and understanding the different methods available is fundamental.
+
+Data filtering in PySpark DataFrames can be done using multiple approaches: the `filter()` method (alias `where()`), using column expressions with `col()`, using SQL-style string expressions, or directly referencing DataFrame columns. Each method has its advantages - column expressions are type-safe, SQL strings are concise, and direct column references are intuitive. Understanding when to use each method and how to combine multiple conditions is essential for effective data processing.
 
 ```python
 from pyspark.sql import SparkSession
@@ -230,6 +261,10 @@ filtered4 = df.filter((col("age") > 25) & (col("department") == "Engineering"))
 
 ### Q12. What is the difference between repartition() and coalesce(), and when would you use each?
 
+**Explanation**: This question tests understanding of Spark's partition management and performance optimization. Proper partition control is crucial for achieving optimal performance in distributed processing.
+
+The key difference is that `repartition()` performs a full shuffle to create evenly distributed partitions, while `coalesce()` avoids shuffling when reducing partitions. `repartition()` is expensive but guarantees balanced data distribution, making it suitable when increasing partitions or when data skew is a problem. `coalesce()` is cheaper but may result in uneven partitions, making it ideal for reducing partitions after filtering operations. Understanding this trade-off between performance and data distribution is essential for optimizing Spark jobs.
+
 ```python
 # repartition() - full shuffle, creates equal partitions
 df_repartitioned = df.repartition(10)  # Expensive but balanced
@@ -243,6 +278,10 @@ df_coalesced = df.coalesce(5)  # Cheaper but may be unbalanced
 ```
 
 ### Q13. How do you handle missing or null values in PySpark?
+
+**Explanation**: This question tests data cleaning and preprocessing skills, which are critical in real-world data processing. Handling null values effectively is essential for data quality and accurate analysis.
+
+PySpark provides multiple approaches to handle null values: dropping rows with nulls using `na.drop()`, filling null values with default values using `na.fill()`, or replacing nulls with computed values like column means. The choice depends on the data characteristics and analysis requirements. It's important to first understand the null value patterns in your data before deciding on the appropriate strategy. Proper null handling prevents errors in downstream processing and ensures accurate analytical results.
 
 ```python
 from pyspark.sql.functions import col, isnan, when, count
@@ -270,6 +309,10 @@ df_filled_mean = df.na.fill({"age": mean_value})
 ```
 
 ### Q14. How can you add a new column to a DataFrame using withColumn()?
+
+**Explanation**: This question tests DataFrame transformation skills and understanding of how to enrich data with derived information. Adding columns is a fundamental operation in data processing pipelines.
+
+The `withColumn()` method is the primary way to add or replace columns in a DataFrame. It supports adding constant values, derived columns based on existing columns, conditional logic using `when()`, mathematical operations, and custom functions through UDFs. Understanding column transformations is essential for feature engineering and data enrichment. The method is immutable - it returns a new DataFrame rather than modifying the original, which aligns with Spark's functional programming paradigm.
 
 ```python
 from pyspark.sql.functions import col, lit, when
@@ -300,6 +343,10 @@ df_with_doubled_age = df.withColumn("doubled_age", double_age(col("age")))
 ```
 
 ### Q15. How do you perform a left join between two DataFrames in PySpark?
+
+**Explanation**: This question tests understanding of relational operations and data integration techniques. Joins are fundamental for combining data from different sources and are essential for most real-world data processing tasks.
+
+Left joins in PySpark can be performed using the `join()` method with `how='left'` parameter. This operation returns all records from the left DataFrame and matched records from the right DataFrame, with nulls for non-matching records. Understanding join types, join conditions, and performance optimization (like broadcast joins) is crucial. PySpark supports both equi-joins (using column names) and non-equi-joins (using column expressions), making it flexible for various data integration scenarios.
 
 ```python
 from pyspark.sql import SparkSession
@@ -338,6 +385,10 @@ left_joined_diff = employees.join(
 
 ### Q16. What are temporary views in PySpark, and how do they differ from global temporary views?
 
+**Explanation**: This question tests understanding of Spark SQL integration and how to bridge DataFrame operations with SQL queries. Temporary views are essential for mixed-paradigm development.
+
+Temporary views allow DataFrames to be queried using SQL syntax, enabling developers to leverage their SQL knowledge within Spark applications. The key difference is scope: temporary views are session-scoped and disappear when the session ends, while global temporary views are cross-session and persist across different Spark sessions within the same application. Global views are stored in the `global_temp` database and must be accessed with the fully qualified name. Understanding when to use each type is important for application design and data sharing.
+
 ```python
 # Create temporary view (session-scoped)
 df.createOrReplaceTempView("employees_temp")
@@ -357,6 +408,10 @@ result_global = spark.sql("SELECT * FROM global_temp.employees_global")
 ```
 
 ### Q17. How do you use window functions in PySpark for advanced analytics?
+
+**Explanation**: This question tests advanced analytical capabilities and understanding of complex data operations. Window functions enable sophisticated analytics that go beyond simple aggregations.
+
+Window functions perform calculations across a set of table rows that are related to the current row. They're essential for ranking, running totals, moving averages, and comparative analysis. The key components are the window specification (defining partitioning and ordering) and the window function (like rank, lag, lead, or aggregate). Understanding window functions is crucial for business intelligence, time-series analysis, and complex reporting where you need to compare values across different rows while maintaining row-level detail.
 
 ```python
 from pyspark.sql import Window
@@ -384,6 +439,10 @@ df_with_running_total = df.withColumn("running_total", _sum("sales").over(window
 ```
 
 ### Q18. How can you register a UDF (User-Defined Function) in PySpark?
+
+**Explanation**: This question tests extensibility and custom logic implementation. UDFs allow developers to bring custom Python logic into Spark operations.
+
+UDFs enable custom transformations that aren't available in built-in Spark functions. They can be registered for use in DataFrame operations or SQL queries. While UDFs provide flexibility, they're generally slower than built-in functions due to serialization overhead. Understanding when to use UDFs versus built-in functions, how to optimize UDF performance (using pandas UDFs for better performance), and how to handle type safety is important for extending Spark's capabilities. UDFs bridge the gap between Spark's optimized functions and custom business logic.
 
 ```python
 from pyspark.sql.functions import udf
@@ -413,6 +472,10 @@ df_sql = spark.sql("SELECT *, categorize_age_sql(age) as age_category FROM emplo
 
 ### Q19. What is the difference between persist() and cache()?
 
+**Explanation**: This question tests performance optimization and memory management strategies. Understanding caching is crucial for optimizing iterative algorithms and repeated operations.
+
+`cache()` is a shorthand for `persist()` with `StorageLevel.MEMORY_ONLY`, while `persist()` offers multiple storage levels including memory-only, disk-only, memory-and-disk, and serialized options. The choice affects performance, memory usage, and fault tolerance. Caching is essential for DataFrames used multiple times in an application, as it avoids recomputation. Understanding storage levels, when to unpersist, and how caching interacts with lazy evaluation is fundamental for building efficient Spark applications.
+
 ```python
 # cache() is shorthand for persist(StorageLevel.MEMORY_ONLY)
 df_cached = df.cache()  # Stores in memory only
@@ -429,6 +492,10 @@ df.unpersist()
 ```
 
 ### Q20. How do you read and write data in Parquet, CSV, and JSON formats in PySpark?
+
+**Explanation**: This practical question tests data ingestion and output skills, which are fundamental for any data pipeline. Understanding different file formats and their trade-offs is essential.
+
+PySpark supports multiple file formats with different characteristics: Parquet is columnar and optimized for analytics, CSV is human-readable but less efficient, and JSON is flexible but verbose. Each format has specific options for headers, schemas, compression, and partitioning. Understanding format selection, performance implications, and configuration options is crucial for building efficient data pipelines. Proper format choice and configuration can significantly impact query performance and storage costs.
 
 ```python
 # Reading data
@@ -468,6 +535,10 @@ df.write.mode("overwrite") \
 
 ### Q21. How do you run SQL queries on a DataFrame in PySpark?
 
+**Explanation**: This question tests understanding of Spark SQL integration and the ability to leverage SQL skills within Spark applications. This is crucial for developers transitioning from traditional databases to big data processing.
+
+Running SQL queries on DataFrames in PySpark involves creating temporary views from DataFrames, then using the `spark.sql()` method to execute SQL queries against those views. This enables developers to use familiar SQL syntax for complex data transformations, aggregations, and joins. The integration allows mixing DataFrame API and SQL within the same application, providing flexibility for different use cases. Understanding this integration is essential for building applications that leverage both programmatic and declarative data processing approaches.
+
 ```python
 from pyspark.sql import SparkSession
 
@@ -495,10 +566,9 @@ result3 = spark.sql("""
 
 ### Q22. What is the purpose of Catalyst Optimizer in Spark SQL?
 
-**Catalyst Optimizer** is Spark SQL's query optimization framework that:
-- Performs query optimization through rule-based and cost-based optimization
-- Optimizes logical plans and generates optimal physical plans
-- Handles predicate pushdown, column pruning, and constant folding
+**Explanation**: This question tests understanding of Spark's internal optimization mechanisms and how SQL queries are optimized for better performance. Understanding Catalyst is key to writing efficient Spark SQL queries.
+
+**Catalyst Optimizer** is Spark SQL's query optimization framework that transforms SQL queries and DataFrame expressions into optimized execution plans. It performs rule-based and cost-based optimization, handling predicate pushdown, column pruning, constant folding, and other optimizations. Catalyst generates optimal physical plans from logical plans, enabling significant performance improvements without user intervention. Understanding how Catalyst works helps developers write more efficient queries and understand query performance characteristics.
 
 ```python
 # View query plan
@@ -510,6 +580,10 @@ spark.conf.set("spark.sql.autoBroadcastJoinThreshold", -1)
 ```
 
 ### Q23. How do you handle schema inference when reading data from external sources?
+
+**Explanation**: This question tests data ingestion skills and understanding of how Spark handles different data formats and structures. Schema management is crucial for data quality and processing efficiency.
+
+Schema inference in PySpark can be handled automatically or explicitly. Automatic inference (`inferSchema=True`) analyzes data to determine types, but can be expensive and may not always infer correctly. Explicit schema definition provides type safety and better performance. For evolving schemas, you can use schema evolution features or handle schema changes programmatically. Understanding when to use each approach and how to handle schema mismatches is essential for building robust data pipelines that can handle real-world data variability.
 
 ```python
 # Automatic schema inference
@@ -543,6 +617,10 @@ df_json = spark.read \
 
 ### Q24. What are the different join types in Spark SQL, and when would you use each?
 
+**Explanation**: This question tests understanding of relational operations and their appropriate use cases. Different join types serve different data integration needs and have different performance characteristics.
+
+Spark SQL supports multiple join types: inner join (matching records only), left/right joins (preserve all records from one side), full outer join (preserve all records), semi/anti joins (filtering operations), and cross join (Cartesian product). Each serves different use cases - inner joins for matching data, outer joins for data completeness, semi joins for existence checks, and anti joins for exclusion filtering. Understanding join types and their performance implications is crucial for efficient data integration and query optimization.
+
 ```python
 # Inner join (default)
 inner_joined = df1.join(df2, on="id", how="inner")
@@ -567,6 +645,10 @@ cross_joined = df1.crossJoin(df2)
 ```
 
 ### Q25. How do you create a persistent table in Spark SQL?
+
+**Explanation**: This question tests understanding of Spark's catalog management and how to create reusable data structures. Persistent tables are essential for building data warehouses and sharing data across applications.
+
+Persistent tables in Spark SQL can be created using DataFrame's `saveAsTable()` method or SQL `CREATE TABLE` statements. Unlike temporary views, persistent tables are stored in Spark's catalog and survive across sessions. They support various formats (Parquet, ORC, etc.), partitioning, and properties. Understanding table management, including DDL operations, data insertion, and table lifecycle management, is essential for building production data platforms and enabling data sharing across different applications and teams.
 
 ```python
 # Create persistent table from DataFrame
@@ -597,7 +679,9 @@ result = spark.sql("SELECT * FROM employees WHERE salary > 70000")
 
 ### Q26. How does dynamic partition pruning improve query performance?
 
-**Dynamic Partition Pruning** optimizes queries by filtering partitions at runtime based on join conditions.
+**Explanation**: This question tests advanced optimization techniques and understanding of how Spark optimizes queries with partitioned data. Dynamic partition pruning is a key performance optimization for large-scale queries.
+
+**Dynamic Partition Pruning** optimizes queries by filtering partitions at runtime based on join conditions, rather than scanning all partitions. This is particularly effective when joining a large fact table with a small dimension table, where only specific partitions of the fact table are needed. Spark analyzes the join conditions at runtime and determines which partitions to skip, significantly reducing I/O and processing. Understanding this optimization helps developers design efficient partitioning strategies and write better-performing queries on large datasets.
 
 ```python
 # Enable dynamic partition pruning
@@ -619,6 +703,10 @@ result = fact_df.join(
 ```
 
 ### Q27. Explain how to use broadcast joins to optimize query performance.
+
+**Explanation**: This question tests join optimization techniques and understanding of how to reduce shuffle operations. Broadcast joins are essential for optimizing queries with small lookup tables.
+
+Broadcast joins optimize performance by sending small tables to all executors, eliminating the need for expensive shuffle operations. This is effective when one table is small enough to fit in memory on each executor. Spark can automatically broadcast tables based on size thresholds, or developers can explicitly broadcast using the `broadcast()` hint or SQL hints. Understanding when to use broadcast joins, size thresholds, and how to monitor broadcast effectiveness is crucial for optimizing join performance in distributed environments.
 
 ```python
 from pyspark.sql.functions import broadcast
@@ -643,7 +731,9 @@ result = spark.sql("""
 
 ### Q28. What is data skew, and how do you handle it in Spark SQL?
 
-**Data Skew**: Uneven distribution of data across partitions, causing performance issues.
+**Explanation**: This question tests understanding of common performance issues in distributed computing and how to address them. Data skew is a major cause of performance problems in big data applications.
+
+**Data Skew** occurs when data is unevenly distributed across partitions, causing some tasks to take much longer than others. This leads to inefficient resource utilization and poor performance. Common solutions include salting (adding random prefixes to skewed keys), using skew join optimizations, or implementing custom partitioning strategies. Understanding how to detect data skew, its causes, and various mitigation techniques is essential for building robust and performant Spark applications that handle real-world data distributions.
 
 ```python
 # Detect data skew
@@ -665,6 +755,10 @@ spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
 ```
 
 ### Q29. How can you perform aggregations using SQL queries on large datasets?
+
+**Explanation**: This question tests SQL skills and understanding of how to efficiently aggregate large datasets in Spark. Aggregations are fundamental to data analysis and business intelligence.
+
+Aggregations in Spark SQL can range from simple GROUP BY operations to complex window functions and conditional aggregations. For large datasets, performance considerations include proper partitioning, using appropriate aggregate functions, and leveraging Spark's optimization features. Understanding different aggregation patterns, window functions for running totals and rankings, and how to handle large-scale aggregations efficiently is crucial for building analytical applications and reporting systems.
 
 ```python
 # Basic aggregation
@@ -698,6 +792,10 @@ spark.sql("""
 
 ### Q30. How do you enable query caching in Spark SQL?
 
+**Explanation**: This question tests performance optimization techniques and understanding of how to avoid repeated computations. Caching is essential for optimizing iterative algorithms and repeated queries.
+
+Query caching in Spark SQL can be done using SQL commands (`CACHE TABLE`) or DataFrame methods (`cache()`). Caching stores query results in memory for fast access, avoiding recomputation. Different storage levels are available (memory-only, memory-and-disk, etc.). Understanding when to cache, how to manage cached data, and how caching interacts with lazy evaluation is crucial for optimizing Spark applications. Proper caching strategy can dramatically improve performance for workloads with repeated queries or iterative processing.
+
 ```python
 # Cache table in memory
 spark.sql("CACHE TABLE employees")
@@ -725,6 +823,10 @@ final_result = cached_result.filter("avg_salary > 70000")
 ## Data Pipeline Scenarios and Real-World Use Cases
 
 ### Q31. How would you build an ETL pipeline using PySpark?
+
+**Explanation**: This practical question tests end-to-end data engineering skills and understanding of how to build production data pipelines. ETL is a fundamental pattern in data engineering.
+
+Building an ETL pipeline with PySpark involves three phases: Extract (reading from multiple sources), Transform (cleaning, enriching, and processing data), and Load (writing to target systems). A robust pipeline handles schema evolution, data quality checks, error handling, and monitoring. Understanding how to design scalable, fault-tolerant pipelines that can handle various data formats, implement proper partitioning strategies, and ensure data quality is essential for production data engineering. This tests practical application of multiple PySpark concepts in a real-world scenario.
 
 ```python
 from pyspark.sql import SparkSession
